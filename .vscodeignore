@@ -1,5 +1,5 @@
 #General
-.azure-pipelines/*
+.azure-pipelines/**
 .eslint.js
 .github/**
 .markdownlint.json
@@ -17,6 +17,11 @@ serverJS/**
 !serverJS/out/LSPServer.js
 shared.webpack.config.js
 *.zip
+
+# Exclude repository metadata and development hooks from VSIX packages
+.git
+.git/**
+.husky/**
 
 **/node_modules
 #Exclude vscode-language server because it is configured as external in shared.webpack.config.js

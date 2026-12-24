@@ -1,80 +1,80 @@
-# openHAB VS Code Extension
+# openHAB for Visual Studio Code
 
-[![Azure DevOps builds (branch)][ADOBuildBadgeImage]][ADOBuildBadgeImageLink]
+[![GitHub Actions CI](https://github.com/openhab/openhab-vscode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/openhab/openhab-vscode/actions/workflows/ci.yml)
 
-[![Visual Studio Marketplace Downloads)][MarketplaceDownloadBadgeImage]][MarketplaceDownloadBadgeImageLink]
-[![Open VSX Downloads][openVsxDownloadBadgeImage]][openVsxDownloadBadgeImageLink]
+The openHAB extension helps you edit openHAB configuration in Visual Studio Code. It supports the textual configuration file types `.items`, `.rules`, `.script`, `.sitemap`, `.things`, and `.persist`, and connects to an openHAB instance for live information and previews.
 
-[openHAB](http://www.openhab.org) is a vendor and techology agnostic open source automation software for your home. This [Visual Studio Code](https://code.visualstudio.com) extension allows you to work with openHAB configuration files (like `*.items`, `*.rules`, `*.sitemap` and `*.script`) thanks to the syntax highlighting, code snippets and integrated search.
-
-The extension is designed with openHAB 2.x in mind - most snippets and design patterns will work in openHAB 2.x
+Install **openHAB** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=openhab.openhab).
 
 ## Features
 
-- Syntax highlighting for the [openHAB DSL](https://www.openhab.org/docs/configuration/) (rules, items, scripts and sitemaps).
-- Code snippets for openHAB, including [Design Patterns](https://community.openhab.org/tags/designpattern) by Rich Koshak
-- Integrated quick search of [openHAB Community](https://community.openhab.org)
-- Integrated Basic UI browser window (`Ctrl + Alt + O` or editor title icon)
-- Integrated Paper UI preview for the Items and Things
-- Integration with openHAB REST API
-- List of all Items accessible from the tree view
-- Code completions
-- Language Server Protocol support - syntax validation
-- Dynamic Items creation from Thing's channels
-- Quick openHAB console access
-- Add Items to Sitemap with one click
-- Get live Item states while hovering over item names in the Editor
-- Show human readable `Thread::sleep()` times while hovering
+- Syntax highlighting, snippets, completions, and diagnostics for openHAB configuration files.
+- Local language-server support, plus an optional connection to the language server on your openHAB server.
+- Items and Things views backed by the openHAB REST API, including item states, Thing status, channels, and linked items.
+- Create Items from Thing channels, create a rule or insert an Item into a sitemap from the Items view, and copy item or Thing details from the views.
+- Item-state hovers and readable `Thread::sleep()` durations in the editor.
+- Open the Basic UI sitemap preview, launch the openHAB console, and search the openHAB Community from VS Code.
+- An openHAB file icon theme and snippets for common configuration patterns.
 
-![openHAB2 code snippets](docs/images/openhab-demo.gif)
+The REST-backed Items and Things views and related live completions and hovers can be disabled with `openhab.useRestApi`. Local language-server features do not require a REST connection.
 
-## Configuration
+## In action
 
-Learn more about the configuration options in our [documentation](https://github.com/openhab/openhab-vscode/blob/master/docs/USAGE.md) on github.
+Browse Things and channels, including their online status:
 
-## Things Explorer demo
+![Things Explorer showing Things, channels, and online status](docs/images/openhab-things.gif)
 
-![Things Explorer](docs/images/openhab-things.gif)
+Insert an Item into a sitemap from the Items view:
 
-## Sitemap Insert demo
+![Inserting Items into a sitemap from the Items view](docs/images/openhab-sitemap-insert.gif)
 
-![Quick insert Items into Sitemap](docs/images/openhab-sitemap-insert.gif)
+Edit sitemap configuration and preview it in Basic UI:
 
-## Known Issues
+![Editing sitemap configuration in the openHAB editor](docs/images/openhab-sitemap.gif)
 
-Check out [existing issues](https://github.com/openhab/openhab-vscode/issues) in the repository.
+## Configure a connection
 
-## Release Notes
+Set the connection details in VS Code user or workspace settings. Use a URL with `https://` when your openHAB server uses TLS; otherwise the extension uses HTTP. Set the port to match your server.
 
-See [CHANGELOG.md](https://github.com/openhab/openhab-vscode/blob/master/CHANGELOG.md) file for the details.
+```json
+{
+    "openhab.connection.host": "openhabian.local",
+    "openhab.connection.port": 8080,
+    "openhab.languageserver.remoteEnabled": false
+}
+```
 
----
+For an authenticated REST API, configure `openhab.connection.authToken` with an openHAB API token. Basic authentication is also available through `openhab.connection.basicAuth.username` and `openhab.connection.basicAuth.password`. Do not put credentials or API tokens in shared or version-controlled settings files.
 
-## Contributing
+| Setting                                                                           | Purpose                                                                                                                       |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `openhab.connection.host`                                                         | Host name, IP address, or URL of the openHAB server.                                                                          |
+| `openhab.connection.port`                                                         | Port used to reach the openHAB server.                                                                                        |
+| `openhab.connection.authToken`                                                    | API token for REST API authentication.                                                                                        |
+| `openhab.connection.basicAuth.username` / `openhab.connection.basicAuth.password` | Optional Basic Authentication credentials.                                                                                    |
+| `openhab.useRestApi`                                                              | Enables REST-backed Items and Things views and live Item features; enabled by default.                                        |
+| `openhab.languageserver.remoteEnabled`                                            | Connects to the remote openHAB language server; enabled by default. Set to `false` to use local language-server support only. |
+| `openhab.languageserver.remotePort`                                               | Port for the remote language server; defaults to `5007`.                                                                      |
+| `openhab.itemCasing`                                                              | Naming style for generated Items: `camel` or `snake` (default `camel`).                                                       |
+| `openhab.consoleCommand`                                                          | Command used by **Open openHAB console**. It requires `ssh` and an externally accessible openHAB console.                     |
 
-Everyone is invited to improve this extension.
+See the [usage and configuration guide](docs/USAGE.md) for authentication, remote connections, language-server settings, and preview details.
 
-Check out the extension code in our [GitHub repository](https://github.com/openhab/openhab-vscode/).
-See [Contributing.md](https://github.com/openhab/openhab-vscode/blob/master/CONTRIBUTING.md) file for further technical and formal details for contributing something to the openHAB project.
+## Development
 
-### For More Information
+Use Node.js 20 or later (the repository pins 20.12.0 with Volta). Install dependencies, compile, and run tests from the repository root:
 
-- [openHAB Documentation](https://www.openhab.org/docs/)
-- [openHAB Community](https://community.openhab.org)
+```sh
+npm install
+npm run compile
+npm test
+```
 
-**Enjoy!**
+Run `npm run lint` for linting. Press `F5` in the repository's VS Code workspace to launch the extension in an Extension Development Host. See [CONTRIBUTING.md](CONTRIBUTING.md) for contributor setup and [docs/release-workflow.md](docs/release-workflow.md) for maintainer release procedures.
 
-[ADOBuildBadgeImage]: https://img.shields.io/azure-devops/build/openhab/82e39b03-2e63-4a34-84ca-3cb57be32202/2/master?logo=azure-pipelines&logoColor=blue
-[ADOBuildBadgeImageLink]: https://dev.azure.com/openhab/vscode-openhab/_build?definitionId=2
-[ADOTestImage]: https://img.shields.io/azure-devops/tests/openhab/82e39b03-2e63-4a34-84ca-3cb57be32202/2/master?logo=azure-devops&logoColor=blue
-[ADOTestImageLink]: https://dev.azure.com/openhab/vscode-openhab/_build?definitionId=2
-[LicenseBadgeImage]: https://img.shields.io/badge/license-EPL%202-green.svg 'License Information'
-[LicenseBadgeImageLink]: https://opensource.org/licenses/EPL-2.0
-[MarketplaceRatingBadgeImage]: https://img.shields.io/visual-studio-marketplace/stars/openhab.openhab?color=orange&label=marketplace&logo=visual-studio-code&logoColor=blue 'Star rating'
-[MarketplaceRatingBadgeImageLink]: https://marketplace.visualstudio.com/items?itemName=openhab.openhab&ssr=false#review-details
-[MarketplaceDownloadBadgeImage]: https://img.shields.io/visual-studio-marketplace/d/openhab.openhab?logo=visual-studio-code&logoColor=blue
-[MarketplaceDownloadBadgeImageLink]: https://marketplace.visualstudio.com/items?itemName=openhab.openhab
-[openVsxDownloadBadgeImage]: https://img.shields.io/open-vsx/dt/openhab/openhab?label=Open%20VSX%20downloads&style=plastic
-[openVsxDownloadBadgeImageLink]: https://open-vsx.org/extension/openhab/openhab
-[GitHubReleaseBadge]: https://img.shields.io/github/v/release/openhab/openhab-vscode?include_prereleases 'latest by date including pre-releases'
-[GitHubReleaseBadgeLink]: https://github.com/openhab/openhab-vscode/releases
+## More information
+
+- [openHAB documentation](https://www.openhab.org/docs/)
+- [openHAB Community](https://community.openhab.org/)
+- [Report an issue or request a feature](https://github.com/openhab/openhab-vscode/issues)
+- [Changelog](CHANGELOG.md)

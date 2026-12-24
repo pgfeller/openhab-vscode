@@ -9,3 +9,8 @@ Before changing extension versions, changelog release sections, or publishing wo
 - Prereleases require maintainer approval but permit self-review; stable releases require another maintainer's approval. Keep the separate environments, Marketplace policies, and release guide aligned.
 - Keep the root `package.json` and `package-lock.json` versions identical.
 - Do not push release tags, enable Marketplace publishing, alter production-environment protections, or bypass approvals unless the user explicitly requests that action.
+
+## Agent workflow
+
+- Create and push task or working branches only in the contributor's fork, never in the upstream repository. Use upstream as the base and pull-request target; do not hardcode a contributor's fork name in these instructions.
+- Do not open the local `openhab_openhab-block-github-browser.sh` helper in Visual Studio Code. If its behavior needs inspection, use terminal or text-reading tools instead of an editor action.

@@ -7,62 +7,44 @@ description: 'The openHAB vscode extension provides useful features for configur
 
 ## Configuration
 
-You are able to configure the hostname and port for the Sitemap preview.
+Add the extension settings to your VS Code user or workspace settings. For details on editing settings, see the [VS Code Settings documentation](https://code.visualstudio.com/docs/getstarted/settings).
 
-- `openhab.connection.host` (mandatory), default: openhabianpi
-- `openhab.connection.port` (optional), default: 8080
+### Connection settings
 
-_openhab.connection.host_ will also work with the IP address of your openHAB instance, instead of the hostname.
+- `openhab.connection.host`: the openHAB server host name, IP address, or URL. Use `https://` in the URL when the server uses TLS; otherwise the extension uses HTTP.
+- `openhab.connection.port`: the port used to reach the server.
+- `openhab.connection.authToken`: an openHAB API token for REST API authentication.
+- `openhab.connection.basicAuth.username` and `openhab.connection.basicAuth.password`: optional Basic Authentication credentials.
 
-These settings should work fine on Windows machines and openHAB installations using the recommended [openHABian](https://www.openhab.org/docs/installation/openhabian.html) setup.
-They should be edited if you use macOS or \*NIX systems or manual openHAB installations.
+Do not place API tokens or passwords in shared or version-controlled settings files.
 
-To edit these settings, simply add overrides to either your user settings or your workspace settings in your Visual Studio Codes preferences.
-
-For further informations on how to change your settings, visit the official [Visual Studio Code docs](https://code.visualstudio.com/docs/getstarted/settings).
-
-### Configuration example (local)
+### Local connection example
 
 ```json
 {
     "openhab.connection.host": "localhost",
-    "openhab.connection.port": 80
-}
-```
-
-### Configuration example (macOS)
-
-```json
-{
-    "openhab.connection.host": "openhabianpi.local",
     "openhab.connection.port": 8080
 }
 ```
 
-### Integration with openHAB REST API
+The host may also be an IP address or a DNS name, for example `openhabian.local`.
 
-This VSCode extension has the ability to connect to the openHAB REST API by default.
-The connection is used to display list of Items in the left side tree view.
-It's also utilized for code completions.
+### REST API integration
 
-If you're using this extension just for the syntax highlighting
-and don't want to involve the REST API, you can disable it by providing
-the following parameter in your User Settings (`Ctrl + Shift + S`):
+The REST API connection is enabled by default. It provides the Items and Things views, Item completions, and live Item information on hover. To use the extension without these REST-backed features, set:
 
 ```json
-"openhab.useRestApi": false
+{
+    "openhab.useRestApi": false
+}
 ```
 
-You may need to reload the VSCode window to take effect.
+### openHAB API token authentication
 
-#### openHAB 3 Rest API
-
-Since openHAB 3 (with its on default activated api authentication) has been released you have to fulllfil some additional steps to get a working connection.
-
-1. [Generate an api token for your user](https://www.openhab.org/docs/configuration/apitokens.html)
-2. Add the generated token as `openhab.connection.authToken` configuration
-3. Leave `openhab.connection.basicAuth.password` empty
-4. Reload vscode window
+1. [Generate an API token for your user](https://www.openhab.org/docs/configuration/apitokens.html).
+2. Set it as `openhab.connection.authToken` in your VS Code user settings.
+3. Keep `openhab.connection.basicAuth.password` unset when using a token.
+4. Reload the VS Code window if the connection does not refresh automatically.
 
 ### openHAB REST API and SSL Certificates
 
@@ -108,44 +90,34 @@ Make sure to chain certificates in the correct order, starting from certificate 
 
 Details can be found in [nginx documentation »Configuring HTTPS servers« chapter »SSL certificate chains«](https://nginx.org/en/docs/http/configuring_https_servers.html#chains)
 
-## Validating the Rules
+## Language server
 
-This extension comes with Language Server Protocol support.
-Language servers allow you to add your own validation logic to files open in VS Code.
-openHAB from version `openHAB 2.2.0 Build #1065` (SNAPSHOT) has the Language Server exposed on `5007` port.
-openHAB 2.2 since build #1084 has LSP feature enabled in the runtime, so there are no additional steps for you to make it work.
+The extension starts a local language server for openHAB files. It also connects to the language server on the configured openHAB server by default.
 
-In the unlikely case that your language server is running on a port other than the default one this is how it can be changed in the configuration:
+Set `openhab.languageserver.remoteEnabled` to `false` to disable the remote connection while keeping local language-server support. The remote connection uses `openhab.connection.host` and, by default, port `5007`; override the port with `openhab.languageserver.remotePort`:
 
 ```json
 {
+    "openhab.languageserver.remoteEnabled": false,
     "openhab.languageserver.remotePort": 5007
-}
-```
-
-If you don't want to have your openHAB files validated by Language Server, simply disable it in the extension:
-
-```json
-{
-    "openhab.languageserver.remoteEnabled": false
 }
 ```
 
 ## Accessing remote openHAB
 
-Accessing remote openHAB from service like myopenhab is not possible, given that you need an access to the file system in order to read and write to the configuration files.
-Although, you can access the Items and Things through the REST API.
-Note that LSP (content assist for rules and syntax validation) won't be exposed, so you'll need to disable it too.
+Remote services such as myopenHAB do not provide access to the configuration files on disk, which this extension needs for editing. If the remote REST API is reachable, the extension can still show Items and Things. The remote language server is not exposed through myopenHAB; local language-server support remains available.
 
-The following configuration will allow you to access REST API remotely:
+The following configuration connects to the remote REST API:
 
 ```json
-"openhab.connection.host": "https://home.myopenhab.org",
-"openhab.connection.port": 80,
-"openhab.languageserver.remoteEnabled": false,
-"openhab.connection.basicAuth.username": "your_myopenhab_email",
-"openhab.connection.basicAuth.password": "your_myopenhab_password",
+{
+    "openhab.connection.host": "https://home.myopenhab.org",
+    "openhab.connection.port": 443,
+    "openhab.languageserver.remoteEnabled": false
+}
 ```
+
+If the remote REST API requires authentication, configure an API token or Basic Authentication in user settings. Keep credentials out of version-controlled workspace files.
 
 ## Sitemap preview with Basic UI
 
@@ -165,15 +137,17 @@ Local folder (e.g. `c:\openhab\configuration`)
 
 ![Quick openHAB console access](images/openhab-console.gif)
 
-This extension allows you to run openHAB console directly from the editor.
-Note that you need to have:
+Run **Open openHAB console** from the Command Palette. You need:
 
 - `ssh` installed on your environment
 - Console exposed to the external interface
-- `openhab.connection.host` configuration parameter set properly
+- `openhab.connection.host` configured for the openHAB server
+- `openhab.consoleCommand` configured for your console access (the default command uses SSH)
 
-This feature allows you to modify the new param and e.g. show the openHAB logs immediately:
+For example, set the command to attach to the console and follow logs:
 
-```bash
-"openhab.consoleCommand": "ssh openhab@%openhabhost% -p 8101 -t 'log:tail'",
+```json
+{
+    "openhab.consoleCommand": "ssh openhab@%openhabhost% -p 8101 -t 'log:tail'"
+}
 ```
